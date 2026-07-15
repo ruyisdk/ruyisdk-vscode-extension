@@ -44,12 +44,10 @@ export async function installPackage(
   await vscode.window.withProgress(
     {
       location: vscode.ProgressLocation.Notification,
-      title: vscode.l10n.t('Installing {0}', packageName),
-      cancellable: false,
+      title: vscode.l10n.t('Installing {0}...', packageName),
+      cancellable: true,
     },
-    async (progress) => {
-      provider.markPackageInstalling(name, displayVersion)
-
+    async (progress, token) => {
       progress.report({ message: vscode.l10n.t('Starting installation...'), increment: 0 })
 
       const [onProgress, getLastPercent] = await createProgressTracker(progress)
@@ -57,6 +55,7 @@ export async function installPackage(
       const result = await ruyi
         .timeout(300_000)
         .onProgress(onProgress)
+        .cancellationToken(token)
         .install(packageSpec)
 
       provider.unmarkPackageInstalling(name, displayVersion)
