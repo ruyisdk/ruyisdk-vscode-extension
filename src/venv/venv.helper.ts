@@ -71,7 +71,7 @@ export function resolveVenvPathArg(arg: unknown): string | undefined {
 /**
  * Parse toolchains from `ruyi list --porcelain` output.
  */
-export function parseToolchains(output: string): Toolchain[] {
+function parseToolchains(output: string): Toolchain[] {
   const result: Toolchain[] = []
   const objects = parseNDJSON<RuyiListOutput>(output)
 
@@ -107,7 +107,7 @@ export async function getToolchainsFromRuyi(): Promise<Toolchain[]> {
   const result = await ruyi.list({ categoryIs: 'toolchain' })
 
   if (result.code === 0) {
-    return parseToolchains(result.stdout)
+    return parseToolchains(result.stdout).filter(t => !t.remarks.includes('no-binary-for-current-host'))
   }
 
   logger.error(`Failed to get toolchains: ${result.stderr}`)
