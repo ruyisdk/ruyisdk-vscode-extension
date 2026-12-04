@@ -16,7 +16,7 @@
  * PATH, …) is present in the child process environment.
  */
 
-import { spawn } from 'child_process'
+import { spawn, spawnSync } from 'child_process'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as vscode from 'vscode'
@@ -357,6 +357,13 @@ export class BuildService implements vscode.Disposable {
 
       const activateScript = venvPath ? path.join(venvPath, 'bin', 'ruyi-activate') : ''
 
+      // Decide which shell to use. We prefer to use bash, but POSIX-compatible shells are supported, too.
+      let shell = 'bash'
+      const result = spawnSync('bash', ['--version'])
+      if (result.error) {
+        shell = 'sh'
+      }
+
       if (step.useShell) {
         /**
          * Shell mode: join command + args into a single shell string so the
@@ -364,9 +371,9 @@ export class BuildService implements vscode.Disposable {
          * If a venv is active, the activation script is sourced first.
          */
         const shellCmd = [step.command, ...step.args].join(' ')
-        spawnCmd = 'bash'
+        spawnCmd = shell
         if (venvPath) {
-          spawnArgs = ['-c', 'source "$RUYI_ACTIVATE_SCRIPT" && ' + shellCmd]
+          spawnArgs = ['-c', '. "$RUYI_ACTIVATE_SCRIPT" && ' + shellCmd]
           spawnEnv.RUYI_ACTIVATE_SCRIPT = activateScript
         }
         else {
@@ -382,10 +389,10 @@ export class BuildService implements vscode.Disposable {
          *   $0 = "--"  (placeholder)
          *   $@ = cmd args…  (exec'd verbatim, no word-splitting)
          */
-        spawnCmd = 'bash'
+        spawnCmd = shell
         spawnArgs = [
           '-c',
-          'source "$RUYI_ACTIVATE_SCRIPT" && exec "$@"',
+          '. "$RUYI_ACTIVATE_SCRIPT" && exec "$@"',
           '--',
           step.command,
           ...step.args,
