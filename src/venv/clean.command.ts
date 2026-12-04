@@ -37,6 +37,7 @@ export async function cleanVenvCommand(
     await service.removeVenv(target)
   }
   catch (error) {
+    await vscode.commands.executeCommand('ruyi.venv.refresh')
     const message = error instanceof Error ? error.message : String(error)
     vscode.window.showErrorMessage(vscode.l10n.t('Failed to delete virtual environment: {0}', message))
   }
