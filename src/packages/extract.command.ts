@@ -157,8 +157,17 @@ export async function extractPackage(provider: PackagesTreeProvider, uri?: vscod
     catch {
       const option = await vscode.window.showQuickPick(
         [
-          { label: vscode.l10n.t('Extract to current folder: {0}', baseDir), value: 'base' },
-          { label: vscode.l10n.t('Extract to new subfolder: {0}', subfolderDir), value: 'subfolder' },
+          {
+            label: vscode.l10n.t('Extract to current folder'),
+            detail: vscode.l10n.t('Extracted path: {0}', baseDir),
+            value: 'base',
+          },
+          {
+            label: vscode.l10n.t('Extract to new subfolder'),
+            description: subfolderDir.split(path.sep).pop() || subfolderDir,
+            detail: vscode.l10n.t('Extracted path: {0}', subfolderDir),
+            value: 'subfolder',
+          },
           { label: vscode.l10n.t('Manually select...'), value: 'manual' },
         ],
         { placeHolder: vscode.l10n.t('Select extraction folder') },
