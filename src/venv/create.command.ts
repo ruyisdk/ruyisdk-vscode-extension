@@ -135,6 +135,19 @@ export async function createVenvCommand(service: VenvService): Promise<void> {
     quirks: toolchain.quirks,
   })).filter(tc => neededQuirks.every(quirk => tc.quirks.includes(quirk)))
 
+  if (toolchainItems.length === 0) {
+    if (toolchains.length === 0) {
+      vscode.window.showErrorMessage(vscode.l10n.t('No toolchains are available on the current host.'))
+    }
+    else {
+      vscode.window.showErrorMessage(vscode.l10n.t(
+        'No toolchains provide required quirks for the selected profile "{0}" are available for current host.',
+        profile,
+      ))
+    }
+    return
+  }
+
   const pickedToolchains = await vscode.window.showQuickPick(toolchainItems, {
     placeHolder: vscode.l10n.t('Select one or more toolchains for the new venv'),
     canPickMany: true,
