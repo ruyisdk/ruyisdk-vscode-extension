@@ -15,6 +15,8 @@
   "Virtual environments are not supported in virtual workspaces": "虚拟环境在虚拟工作区内不可用",
   "Failed to create venv": "创建虚拟环境失败",
   "Select a profile for the new venv": "为新虚拟环境选择一个配置文件",
+  "No toolchains are available on the current host.": "当前主机没有可用的工具链。",
+  "No toolchains provide required quirks for the selected profile \"{0}\" are available for current host.": "当前主机上没有工具链提供配置文件 \"{0}\" 所需的 quirks。",
   "Select one or more toolchains for the new venv": "为新虚拟环境选择一个或多个工具链",
   "Yes": "是",
   "No": "否",

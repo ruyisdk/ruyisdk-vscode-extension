@@ -15,6 +15,8 @@
   "Virtual environments are not supported in virtual workspaces": "Virtual environments are not supported in virtual workspaces",
   "Failed to create venv": "Failed to create venv",
   "Select a profile for the new venv": "Select a profile for the new venv",
+  "No toolchains are available on the current host.": "No toolchains are available on the current host.",
+  "No toolchains provide required quirks for the selected profile \"{0}\" are available for current host.": "No toolchains provide required quirks for the selected profile \"{0}\" are available for current host.",
   "Select one or more toolchains for the new venv": "Select one or more toolchains for the new venv",
   "Yes": "Yes",
   "No": "No",
