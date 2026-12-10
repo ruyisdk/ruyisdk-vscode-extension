@@ -53,7 +53,7 @@ export async function installPackage(
       const [onProgress, getLastPercent] = await createProgressTracker(progress)
 
       const result = await ruyi
-        .timeout(300_000)
+        .timeout(0)
         .onProgress(onProgress)
         .cancellationToken(token)
         .install(packageSpec)
