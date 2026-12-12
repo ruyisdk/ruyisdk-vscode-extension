@@ -406,6 +406,30 @@
         {
           "command": "ruyi.packages.uninstall",
           "when": "false"
+        },
+        {
+          "command": "ruyi.packages.copyPackageId",
+          "when": "false"
+        },
+        {
+          "command": "ruyi.venv.clean",
+          "when": "false"
+        },
+        {
+          "command": "ruyi.repo.set-priority",
+          "when": "false"
+        },
+        {
+          "command": "ruyi.repo.disable",
+          "when": "false"
+        },
+        {
+          "command": "ruyi.repo.enable",
+          "when": "false"
+        },
+        {
+          "command": "ruyi.repo.remove",
+          "when": "false"
         }
       ],
       "explorer/context": [
