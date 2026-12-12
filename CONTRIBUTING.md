@@ -174,10 +174,12 @@ For more information, see the [Developer Certificate of Origin](https://develope
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) >= 18.x
+- [Node.js](https://nodejs.org/) >= 22.12.0
 - [npm](https://www.npmjs.com/) >= 9.x
 - [Visual Studio Code](https://code.visualstudio.com/) >= 1.88.0
 - [Ruyi CLI](https://github.com/ruyisdk/ruyi) (optional, for full feature testing)
+
+The Node.js requirement applies to development, testing, and packaging tools. The extension continues to support VS Code >= 1.88.0, and its esbuild runtime target remains Node 18.
 
 Refer to the [VS Code Extension API](https://code.visualstudio.com/api) documentation
 for official guidance on developing VS Code extensions.
@@ -209,6 +211,7 @@ Common npm scripts:
 | `npm run watch` | Watch for file changes and auto-compile |
 | `npm run compile` | Compile TypeScript once |
 | `npm run lint` | Run ESLint checks |
+| `npm test` | Compile, lint, and run automated extension tests |
 | `npm run package` | Package into a `.vsix` file |
 
 ## Project Structure
@@ -252,8 +255,10 @@ Each module typically follows these file patterns:
 ### TypeScript
 
 - Use **TypeScript strict mode** (`strict: true`)
-- Module system: **Node16** (ESM)
-- Target: **ES2022**
+- Module resolution: **Node16**
+- TypeScript target: **ES2022**
+- Extension bundle format: **CommonJS**
+- esbuild runtime target: **Node18**
 - Prefer `const` and `let`; never use `var`
 - Use type inference where appropriate, explicit annotations where necessary
 - Use `as const` for constant objects to ensure type safety
@@ -404,7 +409,19 @@ The "key" to the "title" above is `contributes.walkthroughs.ruyi.welcome.title`.
 
 ## Testing
 
-Currently, manual testing is the primary approach:
+### Automated tests
+
+Run:
+
+```bash
+npm test
+```
+
+This command compiles the project and runs ESLint, then uses `@vscode/test-electron` to download or reuse the latest stable VS Code release that satisfies the `engines.vscode` range in `package.json`, and runs `out/test/**/*.test.js`. A network connection is required when the test host has not been downloaded yet.
+
+### Manual testing
+
+Use manual testing to verify interactions and platform behavior that are not covered by automated tests:
 
 1. Press `F5` to launch the Extension Development Host
 2. Manually verify functionality in the development host

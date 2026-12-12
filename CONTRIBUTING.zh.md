@@ -163,10 +163,12 @@ git config --global user.email "your.email@example.com"
 
 ### 前置要求
 
-- [Node.js](https://nodejs.org/) >= 18.x
+- [Node.js](https://nodejs.org/) >= 22.12.0
 - [npm](https://www.npmjs.com/) >= 9.x
 - [Visual Studio Code](https://code.visualstudio.com/) >= 1.88.0
 - [Ruyi CLI](https://github.com/ruyisdk/ruyi)（可选，用于完整功能测试）
+
+Node.js 版本要求用于开发、测试和打包工具链。扩展的 VS Code 兼容版本仍为 >= 1.88.0，esbuild 的扩展运行兼容目标仍为 Node 18。
 
 请参阅 [VS Code 扩展 API](https://code.visualstudio.com/api) 官方文档，了解 VS Code 扩展开发的相关指导。
 
@@ -197,6 +199,7 @@ npm run compile
 | `npm run watch` | 监听文件变更并自动编译 |
 | `npm run compile` | 一次性编译 TypeScript |
 | `npm run lint` | 运行 ESLint 检查 |
+| `npm test` | 编译、检查并运行扩展自动化测试 |
 | `npm run package` | 打包生成 `.vsix` 文件 |
 
 ## 项目结构
@@ -240,8 +243,10 @@ ruyisdk-vscode-extension/
 ### TypeScript
 
 - 使用 **TypeScript 严格模式**（`strict: true`）
-- 模块系统：**Node16**（ESM）
-- 编译目标：**ES2022**
+- 模块解析：**Node16**
+- TypeScript 编译目标：**ES2022**
+- 扩展构建格式：**CommonJS**
+- esbuild 运行兼容目标：**Node18**
 - 优先使用 `const` 和 `let`，禁止 `var`
 - 合理使用类型推导，必要时显式标注类型
 - 使用 `as const` 声明常量对象以确保类型安全
@@ -384,7 +389,19 @@ which fails on Windows. Now using path.join for cross-platform support.
 
 ## 测试
 
-目前请通过以下方式进行手动测试：
+### 自动化测试
+
+运行以下命令：
+
+```bash
+npm test
+```
+
+该命令先执行编译和 ESLint 检查，再使用 `@vscode/test-electron` 下载或复用满足 `package.json` 中 `engines.vscode` 范围的最新稳定版 VS Code，并运行 `out/test/**/*.test.js`。首次下载测试宿主时需要网络连接。
+
+### 手动测试
+
+手动测试用于验证自动化测试未覆盖的交互和平台行为：
 
 1. 按 `F5` 启动扩展开发主机
 2. 在开发主机中手动验证功能是否正常
