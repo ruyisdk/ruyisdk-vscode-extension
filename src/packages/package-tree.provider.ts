@@ -287,7 +287,9 @@ class PackageCategoryItem extends vscode.TreeItem {
     this.contextValue = 'ruyiPackage.category'
     // Show package count in description
     if (count !== undefined) {
-      this.description = vscode.l10n.t('{0} package(s)', count)
+      this.description = count === 1
+        ? vscode.l10n.t('{0} package', count)
+        : vscode.l10n.t('{0} packages', count)
     }
   }
 }
@@ -306,7 +308,9 @@ class PackageItem extends vscode.TreeItem {
       this.description = vscode.l10n.t('({0}/{1} installed)', installedCount, pkg.versions.length)
     }
     else {
-      this.description = vscode.l10n.t('({0} version[s])', pkg.versions.length)
+      this.description = pkg.versions.length === 1
+        ? vscode.l10n.t('({0} version)', pkg.versions.length)
+        : vscode.l10n.t('({0} versions)', pkg.versions.length)
     }
 
     this.iconPath = new vscode.ThemeIcon('package')
