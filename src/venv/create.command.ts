@@ -148,12 +148,7 @@ export async function createVenvCommand(service: VenvService): Promise<void> {
     return
   }
 
-  const pickedToolchains = await vscode.window.showQuickPick(toolchainItems, {
-    placeHolder: vscode.l10n.t('Select one or more toolchains for the new venv'),
-    canPickMany: true,
-    matchOnDescription: true,
-    matchOnDetail: true,
-  })
+  const pickedToolchains = await selectToolchains(toolchainItems)
 
   if (!pickedToolchains || pickedToolchains.length === 0) {
     return
@@ -362,6 +357,37 @@ export async function createVenvCommand(service: VenvService): Promise<void> {
       ))
     }
   }
+}
+
+function selectToolchains(items: ToolchainPick[]): Promise<ToolchainPick[] | undefined> {
+  const picker = vscode.window.createQuickPick<ToolchainPick>()
+  picker.items = items
+  picker.canSelectMany = true
+  picker.placeholder = vscode.l10n.t('Select one or more toolchains for the new venv')
+  picker.matchOnDescription = true
+  picker.matchOnDetail = true
+
+  let previousSelection: readonly ToolchainPick[] = []
+  picker.onDidChangeSelection((selection) => {
+    const added = selection.filter(item => !previousSelection.includes(item))
+    const prioritized = added.length === 1
+      ? [added[0], ...selection]
+      : selection
+    const nextSelection = prioritized.filter((item, index) =>
+      prioritized.findIndex(other => other.rawName === item.rawName) === index,
+    )
+
+    previousSelection = nextSelection
+    if (nextSelection.length !== selection.length) {
+      picker.selectedItems = nextSelection
+    }
+  })
+
+  return new Promise<ToolchainPick[] | undefined>((resolve) => {
+    picker.onDidAccept(() => resolve([...picker.selectedItems]))
+    picker.onDidHide(() => resolve(undefined))
+    picker.show()
+  }).finally(() => picker.dispose())
 }
 
 async function selectSysroot(service: VenvService): Promise<SelectedSysroot | undefined> {
