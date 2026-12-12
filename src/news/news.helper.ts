@@ -7,11 +7,26 @@
  * - `extractNewsSummary`: derives short summaries from markdown bodies.
  */
 
+import * as os from 'os'
+import * as path from 'path'
+
 import { logger } from '../common/logger'
 
 import type { NewsRow } from './news.service'
 
 const DATE_RE = /^(\d{4}-\d{2}-\d{2})\b/
+
+export function resolveRuyiCacheDir(): string {
+  const xdgCacheHome = process.env.XDG_CACHE_HOME
+  if (xdgCacheHome && path.isAbsolute(xdgCacheHome)) {
+    return path.join(xdgCacheHome, 'ruyi')
+  }
+
+  const cacheHome = process.platform === 'darwin'
+    ? path.join(os.homedir(), 'Library', 'Caches')
+    : path.join(os.homedir(), '.cache')
+  return path.join(cacheHome, 'ruyi')
+}
 
 interface NewsItemLang {
   lang: string
