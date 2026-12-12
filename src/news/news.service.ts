@@ -16,7 +16,7 @@ import { isNetworkAvailable } from '../common/helpers'
 import { logger } from '../common/logger'
 import ruyi from '../ruyi'
 
-import { parseNewsListPorcelain, stripLeadingFrontMatter } from './news.helper'
+import { parseNewsListPorcelain, resolveRuyiCacheDir, stripLeadingFrontMatter } from './news.helper'
 
 export type NewsRow = {
   no: number
@@ -46,7 +46,7 @@ export class NewsService {
     this.cachePath = context
       ? path.join(context.globalStorageUri.fsPath, 'news-cache.json')
       : path.join(os.homedir(), '.vscode', 'ruyi-news-cache.json')
-    this.localNewsDir = path.join(os.homedir(), '.cache', 'ruyi', 'repos', 'ruyisdk', 'news')
+    this.localNewsDir = path.join(resolveRuyiCacheDir(), 'repos', 'ruyisdk', 'news')
   }
 
   static getInstance(context?: vscode.ExtensionContext): NewsService {
