@@ -6,6 +6,7 @@ import * as semver from 'semver'
 
 import { logger } from '../common/logger'
 import { showErrorWithDetails } from '../common/notification.helper'
+import { invalidateRuyiVersionCache } from '../ruyi'
 
 import { detectRuyiInstallation, fetchGitHubReleases, listAllInstallations, manageService } from './manage.service'
 import {
@@ -45,6 +46,7 @@ async function handleSuccessAndPromptReload(
     updateGeneration++
   }
 
+  invalidateRuyiVersionCache()
   const installation = await detectRuyiInstallation().catch((error: unknown) => {
     if (action === 'update') {
       manageService.clearAvailableRuyiUpdate()

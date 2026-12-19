@@ -2,8 +2,9 @@
 import * as path from 'path'
 import * as vscode from 'vscode'
 
-import { getWorkspaceFolderPath, isVirtualWorkspace, ruyiVersionIsAbove } from '../common/helpers'
+import { getWorkspaceFolderPath, isVirtualWorkspace } from '../common/helpers'
 import { showErrorWithDetails } from '../common/notification.helper'
+import { ruyiVersionIsAbove } from '../common/version.helper'
 import ruyi from '../ruyi'
 
 import { PkgInfo } from './types'
@@ -398,7 +399,7 @@ async function selectSysroot(service: VenvService): Promise<SelectedSysroot | un
     { id: 'copy-dir', label: vscode.l10n.t('Copy from Directory') },
     { id: 'symlink-dir', label: vscode.l10n.t('Symlink from Directory') },
   ]
-  if (await ruyiVersionIsAbove(await ruyi.version() || '0.0.0', '0.49.0')) {
+  if (ruyiVersionIsAbove(await ruyi.version(), '0.49.0')) {
     availableWays.push({ id: 'project-dir', label: vscode.l10n.t('Project from Directory') })
   }
 

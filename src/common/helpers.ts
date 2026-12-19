@@ -7,11 +7,12 @@
  */
 import * as vscode from 'vscode'
 
-import ruyi from '../ruyi'
+import ruyi, { RUYI_REQUESTS_PROGRESS_MIN_VERSION } from '../ruyi'
 
 import { ConfigKey } from './constants'
 import { parseCurlProgressDetails } from './curl.helper'
 import { formatSize } from './format.helper'
+import { ruyiVersionIsAbove } from './version.helper'
 
 /** Get the path of the first workspace folder,
  *  or return an error message if none is open.
@@ -82,11 +83,12 @@ export function parseNDJSON<T>(output: string): T[] {
  * along with a getter function to retrieve the last recorded percentage.
  *
  * @param progress The VS Code progress object to report to
+ * @param allowRequestsProgress Use requests JSON progress on supported Ruyi versions
  * @returns A tuple of [progressCallback, getLastPercent]
  *
  * @example
  * ```typescript
- * const [onProgress, getLastPercent] = createProgressTracker(progress)
+ * const [onProgress, getLastPercent] = createProgressTracker(progress, true)
  *
  * await ruyi.onProgress(onProgress).install(packageId)
  *
@@ -99,14 +101,16 @@ export function parseNDJSON<T>(output: string): T[] {
  */
 export async function createProgressTracker(
   progress: vscode.Progress<{ message?: string, increment?: number }>,
+  allowRequestsProgress = false,
 ): Promise<[progressCallback: (lastLine: string) => void, getLastPercent: () => number]> {
   let lastPercent = 0
-  const ruyiVersion = await ruyi.version() || '0.0.0'
+  const useRequestsProgress = allowRequestsProgress
+    && ruyiVersionIsAbove(await ruyi.version(), RUYI_REQUESTS_PROGRESS_MIN_VERSION)
   const startTime = Date.now()
 
   const progressCallback = (lastLine: string) => {
     let details = null
-    if (ruyiVersionIsAbove(ruyiVersion, '0.56.0')) {
+    if (useRequestsProgress) {
       details = parseRequestsProgress(startTime, lastLine)
     }
     else {
@@ -199,22 +203,4 @@ export async function isNetworkAvailable(): Promise<boolean> {
 export function isVirtualWorkspace(): boolean {
   const folders = vscode.workspace.workspaceFolders
   return !!folders && folders.every(f => f.uri.scheme !== 'file')
-}
-
-export function ruyiVersionIsAbove(current: string, expected: string): boolean {
-  if (!current) {
-    return false
-  }
-
-  const actual = current.split('-')[0].split('+')[0]
-  const [actualMajor, actualMinor, actualPatch] = actual.split('.').map(Number)
-  const [expectedMajor, expectedMinor, expectedPatch] = expected.split('.').map(Number)
-
-  if (actualMajor > expectedMajor) return true
-  if (actualMajor < expectedMajor) return false
-
-  if (actualMinor > expectedMinor) return true
-  if (actualMinor < expectedMinor) return false
-
-  return actualPatch >= expectedPatch
 }
