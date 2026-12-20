@@ -7,7 +7,9 @@
  */
 import * as vscode from 'vscode'
 
-import ruyi from '../ruyi'
+import * as semver from 'semver'
+
+import ruyi, { RUYI_REQUESTS_PROGRESS_MIN_VERSION } from '../ruyi'
 
 import { ConfigKey } from './constants'
 import { parseCurlProgressDetails } from './curl.helper'
@@ -82,11 +84,12 @@ export function parseNDJSON<T>(output: string): T[] {
  * along with a getter function to retrieve the last recorded percentage.
  *
  * @param progress The VS Code progress object to report to
+ * @param allowRequestsProgress Use requests JSON progress on supported Ruyi versions
  * @returns A tuple of [progressCallback, getLastPercent]
  *
  * @example
  * ```typescript
- * const [onProgress, getLastPercent] = createProgressTracker(progress)
+ * const [onProgress, getLastPercent] = createProgressTracker(progress, true)
  *
  * await ruyi.onProgress(onProgress).install(packageId)
  *
@@ -99,14 +102,16 @@ export function parseNDJSON<T>(output: string): T[] {
  */
 export async function createProgressTracker(
   progress: vscode.Progress<{ message?: string, increment?: number }>,
+  allowRequestsProgress = false,
 ): Promise<[progressCallback: (lastLine: string) => void, getLastPercent: () => number]> {
   let lastPercent = 0
-  const ruyiVersion = await ruyi.version() || '0.0.0'
+  const useRequestsProgress = allowRequestsProgress
+    && semver.gte(semver.coerce(await ruyi.version()) ?? '0.0.0', RUYI_REQUESTS_PROGRESS_MIN_VERSION)
   const startTime = Date.now()
 
   const progressCallback = (lastLine: string) => {
     let details = null
-    if (ruyiVersionIsAbove(ruyiVersion, '0.56.0')) {
+    if (useRequestsProgress) {
       details = parseRequestsProgress(startTime, lastLine)
     }
     else {
