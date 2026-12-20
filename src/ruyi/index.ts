@@ -12,8 +12,12 @@ import { access, constants } from 'fs/promises'
 import * as path from 'path'
 import * as vscode from 'vscode'
 
+import * as semver from 'semver'
+
 import { configuration } from '../common/configuration'
 import { logger } from '../common/logger'
+
+export const RUYI_REQUESTS_PROGRESS_MIN_VERSION = '0.55.0'
 
 // ============================================================================
 // Types
@@ -480,7 +484,12 @@ export class Ruyi {
     const pkgArray = Array.isArray(packages) ? packages : [packages]
     args.push(...pkgArray)
 
-    return this.run(args)
+    const version = semver.coerce(await this.timeout(10_000).version())
+    const invoker = semver.gte(version ?? '0.0.0', RUYI_REQUESTS_PROGRESS_MIN_VERSION)
+      ? this.env({ ...(this.options.env ?? process.env), RUYI_OVERRIDE_FETCHER: 'requests' })
+      : this
+
+    return invoker.run(args)
   }
 
   // ============================================================================
@@ -853,10 +862,5 @@ export default new Ruyi({
   env: {
     ...process.env,
     RUYI_EXPERIMENTAL: '1',
-
-    // This environment variable changes the fetcher to `requests` on newer versions, and is silently ignored
-    // on older releases. We will detect the actual version when we really need to use the output, and use different
-    // behaviors for progress tracking.
-    RUYI_OVERRIDE_FETCHER: 'requests',
   },
 })

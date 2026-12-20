@@ -50,7 +50,7 @@ export async function installPackage(
     async (progress, token) => {
       progress.report({ message: vscode.l10n.t('Starting installation...'), increment: 0 })
 
-      const [onProgress, getLastPercent] = await createProgressTracker(progress)
+      const [onProgress, getLastPercent] = await createProgressTracker(progress, true)
 
       const result = await ruyi
         .timeout(0)
