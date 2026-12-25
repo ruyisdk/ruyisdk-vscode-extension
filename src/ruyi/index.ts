@@ -814,7 +814,7 @@ export class Ruyi {
     return this.run(['--porcelain', 'repo', 'list'])
   }
 
-  async repoAdd(id: string, url: string, options: RepoAddOptions): Promise<RuyiResult> {
+  async repoAdd(id: string, url: string | undefined, options: RepoAddOptions): Promise<RuyiResult> {
     const args = ['repo', 'add']
 
     if (options.branch) {
@@ -829,7 +829,10 @@ export class Ruyi {
     if (options.priority !== undefined) {
       args.push('--priority', String(options.priority))
     }
-    args.push(id, url)
+    args.push(id)
+    if (url) {
+      args.push(url)
+    }
 
     return this.run(args)
   }
