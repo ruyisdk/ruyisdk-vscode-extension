@@ -75,6 +75,11 @@ export const PACKAGE_CATEGORIES = [
  */
 export type PackageCategory = typeof PACKAGE_CATEGORIES[number]
 
+/**
+ * Virtual exit code used to indicate that a command was cancelled by the user.
+ */
+export const EXIT_CODE_CANCELLED = 65535
+
 // ----------------------------------------------------------------------------
 // Command Options Interfaces
 // ----------------------------------------------------------------------------
@@ -231,7 +236,7 @@ function executeCommand(
           resolve({
             stdout,
             stderr: vscode.l10n.t('Command cancelled'),
-            code: 1,
+            code: EXIT_CODE_CANCELLED,
           })
         }
       })

@@ -3,7 +3,7 @@ import * as vscode from 'vscode'
 
 import { createProgressTracker } from '../common/helpers'
 import { showErrorWithDetails } from '../common/notification.helper'
-import ruyi from '../ruyi'
+import ruyi, { EXIT_CODE_CANCELLED } from '../ruyi'
 
 import { PackagesTreeProvider, VersionItem } from './package-tree.provider'
 
@@ -71,7 +71,7 @@ export async function installPackage(
         vscode.window.showInformationMessage('✓ ' + vscode.l10n.t('Successfully installed {0} {1}', packageName, displayVersion))
         success = true
       }
-      else {
+      else if (result.code !== EXIT_CODE_CANCELLED) {
         const errorMsg = result.stderr || result.stdout || vscode.l10n.t('Unknown error')
         await showErrorWithDetails(
           vscode.l10n.t('Failed to install package "{0}".', packageName),
@@ -106,9 +106,7 @@ export default function registerInstallCommand(ctx: vscode.ExtensionContext, pro
 
       const success = await installPackage(provider, name, version)
 
-      if (success) {
-        await provider.shallowRefresh()
-      }
+      await provider.shallowRefresh()
 
       return success
     },
