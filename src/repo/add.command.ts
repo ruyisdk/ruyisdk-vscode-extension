@@ -13,9 +13,9 @@ export async function addRepoCommand(): Promise<void> {
 
   // 2. Ask the user for repo URL
   const url = await vscode.window.showInputBox({
-    prompt: vscode.l10n.t('Enter the repository URL'),
+    prompt: vscode.l10n.t('Enter the repository URL (press ENTER to add local-only repository)'),
   })
-  if (!url) {
+  if (url === undefined) {
     return
   }
 
