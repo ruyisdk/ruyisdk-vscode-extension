@@ -48,6 +48,8 @@ export async function installPackage(
       cancellable: true,
     },
     async (progress, token) => {
+      provider.markPackageInstalling(name, displayVersion)
+
       progress.report({ message: vscode.l10n.t('Starting installation...'), increment: 0 })
 
       const [onProgress, getLastPercent] = await createProgressTracker(progress, true)
