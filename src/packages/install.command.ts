@@ -48,35 +48,39 @@ export async function installPackage(
       cancellable: true,
     },
     async (progress, token) => {
+      provider.markPackageInstalling(name, displayVersion)
+
       progress.report({ message: vscode.l10n.t('Starting installation...'), increment: 0 })
 
       const [onProgress, getLastPercent] = await createProgressTracker(progress)
 
-      const result = await ruyi
-        .timeout(0)
-        .onProgress(onProgress)
-        .cancellationToken(token)
-        .install(packageSpec)
-
-      provider.unmarkPackageInstalling(name, displayVersion)
-
-      if (result.code === 0) {
-        const finalIncrement = Math.max(0, 100 - getLastPercent())
-        if (finalIncrement > 0) {
-          progress.report({ message: vscode.l10n.t('Installation complete'), increment: finalIncrement })
+      try {
+        const result = await ruyi
+          .timeout(0)
+          .onProgress(onProgress)
+          .cancellationToken(token)
+          .install(packageSpec)
+        if (result.code === 0) {
+          const finalIncrement = Math.max(0, 100 - getLastPercent())
+          if (finalIncrement > 0) {
+            progress.report({ message: vscode.l10n.t('Installation complete'), increment: finalIncrement })
+          }
+          else {
+            progress.report({ message: vscode.l10n.t('Installation complete') })
+          }
+          vscode.window.showInformationMessage('✓ ' + vscode.l10n.t('Successfully installed {0} {1}', packageName, displayVersion))
+          success = true
         }
         else {
-          progress.report({ message: vscode.l10n.t('Installation complete') })
+          const errorMsg = result.stderr || result.stdout || vscode.l10n.t('Unknown error')
+          await showErrorWithDetails(
+            vscode.l10n.t('Failed to install package "{0}".', packageName),
+            errorMsg,
+          )
         }
-        vscode.window.showInformationMessage('✓ ' + vscode.l10n.t('Successfully installed {0} {1}', packageName, displayVersion))
-        success = true
       }
-      else {
-        const errorMsg = result.stderr || result.stdout || vscode.l10n.t('Unknown error')
-        await showErrorWithDetails(
-          vscode.l10n.t('Failed to install package "{0}".', packageName),
-          errorMsg,
-        )
+      finally {
+        provider.unmarkPackageInstalling(name, displayVersion)
       }
     },
   )
@@ -106,9 +110,7 @@ export default function registerInstallCommand(ctx: vscode.ExtensionContext, pro
 
       const success = await installPackage(provider, name, version)
 
-      if (success) {
-        await provider.shallowRefresh()
-      }
+      await provider.shallowRefresh()
 
       return success
     },
