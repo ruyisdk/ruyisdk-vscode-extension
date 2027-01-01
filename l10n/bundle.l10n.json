@@ -124,6 +124,7 @@
   "Repository {0} priority set to {1} successfully": "Repository {0} priority set to {1} successfully",
   "Failed to set priority for repository {0}: {1}": "Failed to set priority for repository {0}: {1}",
   "Failed to get repo list: {0}": "Failed to get repo list: {0}",
+  "Are you sure you want to remove repository {0}? This action cannot be undone.": "Are you sure you want to remove repository {0}? This action cannot be undone.",
   "Repository {0} removed successfully": "Repository {0} removed successfully",
   "Failed to remove repository {0}: {1}": "Failed to remove repository {0}: {1}",
   "Add New Repository": "Add New Repository",

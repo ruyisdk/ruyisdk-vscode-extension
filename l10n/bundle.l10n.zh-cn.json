@@ -124,6 +124,7 @@
   "Repository {0} priority set to {1} successfully": "存储库 {0} 的优先级已成功设置为 {1}",
   "Failed to set priority for repository {0}: {1}": "设置存储库 {0} 的优先级失败：{1}",
   "Failed to get repo list: {0}": "无法获取仓库列表：{0}",
+  "Are you sure you want to remove repository {0}? This action cannot be undone.": "确认移除仓库 {0}？该操作不可撤销。",
   "Repository {0} removed successfully": "存储库 {0} 已成功移除",
   "Failed to remove repository {0}: {1}": "移除存储库 {0} 失败：{1}",
   "Add New Repository": "添加新存储库",
