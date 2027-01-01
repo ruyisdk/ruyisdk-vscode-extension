@@ -458,6 +458,7 @@ export class Ruyi {
    * List all available profiles using entity command
    */
   async listProfiles(): Promise<RuyiResult> {
+    // This command uses the experimental `entity` feature of Ruyi
     return this.run(['--porcelain', 'entity', 'list', '-t', 'profile-v1'])
   }
 
@@ -869,6 +870,9 @@ export class Ruyi {
 export default new Ruyi({
   env: {
     ...process.env,
+
+    // Currently, this extension depends on experimental features of Ruyi:
+    // - `ruyi entity`, required by getting venv profiles
     RUYI_EXPERIMENTAL: '1',
   },
 })
